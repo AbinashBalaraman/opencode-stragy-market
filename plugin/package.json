@@ -1,0 +1,46 @@
+{
+  "name": "opencode-stragy-market",
+  "version": "0.3.0",
+  "description": "OpenCode plugin for Indian market research: 12 local tools for NSE/BSE quotes, RSI scans, full-market sweeps and daily backtests.",
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "files": [
+    "index.ts",
+    "README.md"
+  ],
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "indian-stock-market",
+    "nse",
+    "bse",
+    "backtesting",
+    "market-data",
+    "stragy"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@opencode/plugin": "^2.5.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "~5.8.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AbinashBalaraman/opencode-stragy-market.git",
+    "directory": "plugin"
+  },
+  "homepage": "https://github.com/AbinashBalaraman/opencode-stragy-market#readme",
+  "bugs": {
+    "url": "https://github.com/AbinashBalaraman/opencode-stragy-market/issues"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

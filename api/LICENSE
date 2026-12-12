@@ -1,0 +1,9 @@
+Copyright (c) 2026 Abinash Balaraman. All rights reserved.
+
+The code in this directory is source-available for inspection and local use
+with the opencode-stragy-market plugin. No license is granted to redistribute,
+sublicense, or publish this code or derived versions, in whole or in part,
+without written permission.
+
+This code is extracted from the Stragy research codebase. See NOTICE.md for
+provenance and for the market-data terms that apply to runtime data.

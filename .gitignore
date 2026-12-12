@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Local market data and caches — never commit
+api/.data/
+api/.cache/
+.data/
+.cache/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Build output and runtime files
+dist/
+build/
+coverage/
+*.log
+*.tsbuildinfo
+*.db
+*.db-journal
+*.sqlite
+.DS_Store
+Thumbs.db

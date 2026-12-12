@@ -1,0 +1,54 @@
+name: Bug report
+description: Report a reproducible problem with the plugin or API
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not paste secrets.** Remove API keys, bearer tokens, `.env` contents, and private market data.
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Plugin (market_* tool)
+        - API (HTTP endpoint)
+        - Data or provenance
+        - Documentation
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include the exact tool call or HTTP request, the observed result, and what you expected instead.
+      placeholder: |
+        market_scan({ query: "RSI above 60", universe: "NIFTY_50", cacheOnly: true })
+        Actual: ...
+        Expected: ...
+    validations:
+      required: true
+
+  - type: input
+    id: data-date
+    attributes:
+      label: Market data date
+      description: The asOf or observation date reported in the response, if relevant.
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Node.js version, OpenCode version, API base URL/port.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant response or logs
+      description: Redact credentials and private data.
+      render: text

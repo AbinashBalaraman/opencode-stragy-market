@@ -1,0 +1,12 @@
+opencode-stragy-market
+
+Copyright (c) 2026 Abinash Balaraman
+
+This repository contains components under different licenses:
+
+1. plugin/ — MIT License. See plugin/LICENSE.
+2. api/ — source-available, all rights reserved. See api/LICENSE and api/NOTICE.md.
+
+Market data accessed at runtime is not included in this repository and remains
+subject to the terms of Angel One, Yahoo Finance and NSE. Nothing here grants a
+right to redistribute market data.
