@@ -4,7 +4,6 @@
 
 No LLM key. No cloud database. No order path.
 
-[![CI](https://github.com/AbinashBalaraman/opencode-stragy-market/actions/workflows/ci.yml/badge.svg)](https://github.com/AbinashBalaraman/opencode-stragy-market/actions/workflows/ci.yml)
 ![plugin license](https://img.shields.io/badge/plugin_license-MIT-blue.svg)
 ![API](https://img.shields.io/badge/API-source--available-lightgrey.svg)
 ![node](https://img.shields.io/badge/node-%3E%3D22.5-339933)
@@ -227,7 +226,7 @@ opencode-stragy-market/
 │   │   ├── server/       # providers, candle store, scanner, backtest engine
 │   │   └── shared/       # strategy AST, templates, symbol catalog
 │   └── scripts/          # smoke test, cache refresh, bhavcopy backfill
-├── .github/workflows/    # CI: API + plugin typecheck
+├── .github/              # issue and pull-request templates
 └── README.md
 ```
 
@@ -246,7 +245,7 @@ npm ci
 npm run typecheck
 ```
 
-CI runs both typechecks on every push and pull request.
+Run both typechecks before opening a pull request.
 
 ## Limitations
 
