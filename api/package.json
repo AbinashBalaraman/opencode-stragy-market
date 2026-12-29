@@ -9,6 +9,7 @@
     "start": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx src/market-server.ts",
     "typecheck": "tsc --noEmit",
     "smoke": "node scripts/smoke.mjs",
+    "smoke:fixture": "node scripts/smoke.mjs --fixture-only",
     "refresh:cache": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx scripts/refresh-cache.ts",
     "backfill:bhavcopy": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx scripts/backfill-bhavcopy.ts"
   },

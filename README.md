@@ -67,6 +67,17 @@ curl -s http://127.0.0.1:3210/api/health
 curl -s http://127.0.0.1:3210/api/v2/market/cache
 ```
 
+### Offline fixture check (no accounts or price feeds)
+
+To verify a fresh installation without contacting a market-data provider, use a separate demo process from `api/` (POSIX shell):
+
+```sh
+NODE_ENV=test HOST=127.0.0.1 PORT=3210 MARKET_ENV_FILE=/dev/null STRAGY_MARKET_DB=:memory: \
+  DATA_MODE=demo MARKET_PROVIDER=none MARKET_FALLBACK_PROVIDER=none QUOTES_PROVIDER=none AI_PROVIDER=none npm start
+```
+
+In a second terminal, run `cd api && npm run smoke:fixture`. It checks the local health, observed-cache structure, universes, symbol lookup and five repeatable daily bars marked `DETERMINISTIC_DEMO_V1`. **Zero observed bars is normal in demo mode.** The check refuses non-loopback URLs or enabled price providers, sends no token, and does not call quotes, refresh, strategies, scans or backtests. Stop the temporary server with Ctrl+C. The existing full `npm run smoke` remains available for a suitably prepared environment.
+
 ### 2. Register the plugin in OpenCode
 
 Add the local plugin directory to `opencode.json(c)`:
