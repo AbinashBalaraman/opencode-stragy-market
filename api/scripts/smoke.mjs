@@ -1,20 +1,30 @@
 /**
  * End-to-end smoke test for the standalone market API.
  *
- *   node scripts/smoke.mjs [baseUrl] [universe]
+ *   node scripts/smoke.mjs [--fixture-only] [baseUrl] [universe]
  *
  * Set MARKET_API_TOKEN (or API_ACCESS_TOKEN) when the server has auth enabled.
  * Prints one compact block per endpoint. Fails (exit 1) if health, cache or
  * universes do not answer with success.
  */
-const base = (process.argv[2] ?? process.env.MARKET_API_BASE ?? 'http://127.0.0.1:3210').replace(/\/+$/, '')
-const universe = process.argv[3] ?? process.env.MARKET_API_UNIVERSE ?? 'NIFTY_50'
-const token = (process.env.MARKET_API_TOKEN ?? process.env.API_ACCESS_TOKEN ?? '').trim()
+const fixtureOnly = process.argv.includes('--fixture-only')
+const args = process.argv.slice(2).filter(arg => arg !== '--fixture-only')
+const base = (args[0] ?? process.env.MARKET_API_BASE ?? 'http://127.0.0.1:3210').replace(/\/+$/, '')
+const universe = args[1] ?? process.env.MARKET_API_UNIVERSE ?? 'NIFTY_50'
+if (fixtureOnly) {
+  const url = new URL(base)
+  if (url.protocol !== 'http:' || !['127.0.0.1', '[::1]'].includes(url.hostname) ||
+      url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
+    throw new Error('Fixture checks require an explicit HTTP loopback origin.')
+  }
+}
+const token = fixtureOnly ? '' : (process.env.MARKET_API_TOKEN ?? process.env.API_ACCESS_TOKEN ?? '').trim()
 
 const call = async (path, init) => {
   const started = Date.now()
   const response = await fetch(base + path, {
     ...init,
+    ...(fixtureOnly ? {redirect: 'error'} : {}),
     headers: {
       ...(init?.body ? { 'content-type': 'application/json' } : {}),
       ...(token ? { authorization: `Bearer ${token}` } : {}),
@@ -39,6 +49,10 @@ const fail = (message) => {
 const health = await call('/api/health')
 console.log('health', health.status, health.ms + 'ms', health.body)
 if (health.status !== 200) fail('health endpoint')
+const demo = health.body?.mode === 'demo'
+if (fixtureOnly && (!demo || ['marketProvider','marketFallback','quoteProvider'].some(key => health.body[key] !== 'none'))) {
+  fail('fixture checks require DATA_MODE=demo and all market/quote providers set to none')
+}
 
 const cache = await call('/api/v2/market/cache')
 const stats = cache.body?.stats ?? {}
@@ -48,12 +62,27 @@ console.log('cache', cache.status, cache.ms + 'ms', {
   range: `${stats.firstDate} -> ${stats.lastDate}`,
   dbMB: stats.dbBytes ? Math.round(stats.dbBytes / 1_048_576) : null,
 })
-if (cache.status !== 200 || !stats.symbols) fail('cache endpoint')
+// Generated demo bars are not observed candles. An empty observed cache is valid here.
+if (cache.status !== 200 || !Number.isInteger(stats.symbols) || stats.symbols < 0 ||
+    !Number.isInteger(stats.bars) || stats.bars < 0 || (!demo && !stats.symbols)) fail('cache endpoint')
 
 const universes = await call('/api/market/universes')
 const ids = (universes.body?.universes ?? []).map(entry => entry.id)
 console.log('universes', universes.status, universes.ms + 'ms', ids)
 if (!ids.includes(universe)) fail(`universe ${universe} is not listed`)
+
+if (fixtureOnly) {
+  // A local research smoke: deliberately never call quotes, refresh, scan, strategy or backtest.
+  const symbols = await call('/api/market/symbols?q=RELIANCE&limit=1')
+  if (symbols.status !== 200 || symbols.body?.symbols?.[0]?.ticker !== 'RELIANCE') fail('fixture catalog lookup')
+  const path = '/api/market/series?ticker=RELIANCE&limit=5'
+  const first = await call(path), again = await call(path)
+  const valid = response => response.status === 200 && response.body?.mode === 'demo' &&
+    response.body.provenance?.source === 'DETERMINISTIC_DEMO_V1' && response.body.bars?.length === 5
+  if (!valid(first) || !valid(again) || JSON.stringify(first.body.bars) !== JSON.stringify(again.body.bars)) fail('deterministic fixture series')
+  console.log('OK: local demo catalog and five repeatable bars with explicit synthetic provenance.')
+  process.exit(0)
+}
 
 const movers = await call(`/api/market/movers?universe=${encodeURIComponent(universe)}`)
 console.log('movers', movers.status, movers.ms + 'ms', {
